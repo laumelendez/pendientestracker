@@ -262,16 +262,40 @@
 
         let classData = {};
 
-        // Initialize data (no localStorage - uses in-memory storage)
+        const STORAGE_KEY = 'taskTrackerData_v1';
+
+        // Load data from localStorage if exists, otherwise initialize empty
         function initializeData() {
+            const saved = localStorage.getItem(STORAGE_KEY);
+            if (saved) {
+                try {
+                    classData = JSON.parse(saved);
+                } catch (e) {
+                    classData = {};
+                }
+            }
+
+            // Ensure all classes exist in classData
             classes.forEach(cls => {
-                classData[cls.id] = { name: cls.name, activities: [] };
+                if (!classData[cls.id]) {
+                    classData[cls.id] = { name: cls.name, activities: [] };
+                } else {
+                    // if name is missing, set default
+                    if (!classData[cls.id].name) {
+                        classData[cls.id].name = cls.name;
+                    }
+                    if (!Array.isArray(classData[cls.id].activities)) {
+                        classData[cls.id].activities = [];
+                    }
+                }
             });
+
             updateStats();
         }
 
-        // Save data (in-memory - data persists while page is open)
+        // Save data to localStorage
         function saveData() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(classData));
             updateStats();
         }
 
@@ -289,9 +313,12 @@
                 const total = classData_obj.activities.length;
                 const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
 
+                // Use saved name if edited
+                const displayName = classData_obj.name || cls.name;
+
                 section.innerHTML = `
                     <div class="class-header">
-                        <div class="class-name" contenteditable="true" data-class-id="${cls.id}" onblur="updateClassName(${cls.id}, event)">${cls.name}</div>
+                        <div class="class-name" contenteditable="true" data-class-id="${cls.id}" onblur="updateClassName(${cls.id}, event)">${displayName}</div>
                         <div class="class-completion">${completed}/${total} (${percentage}%)</div>
                     </div>
                     <div class="activity-input-group">
@@ -408,3 +435,4 @@
     </script>
 </body>
 </html>
+
