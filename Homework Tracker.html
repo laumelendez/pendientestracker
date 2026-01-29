@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Homework Tracker</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: #2c3e50;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .class-name {
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s;
+        }
+
+        .class-name:hover {
+            background-color: #e0e0e0;
+        }
+
+        .class-name:focus {
+            outline: 2px solid #555;
+            background-color: #f0f0f0;
+        }
+
+        .classes-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .class-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            border-left: 5px solid;
+        }
+
+        .class-section:nth-child(1) {
+            border-left-color: #2c3e50;
+        }
+
+        .class-section:nth-child(2) {
+            border-left-color: #34495e;
+        }
+
+        .class-section:nth-child(3) {
+            border-left-color: #555;
+        }
+
+        .class-section:nth-child(4) {
+            border-left-color: #666;
+        }
+
+        .class-section:nth-child(5) {
+            border-left-color: #777;
+        }
+
+        .class-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .class-name {
+            font-size: 1.5em;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .class-completion {
+            background: #e9ecef;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.9em;
+            color: #666;
+            font-weight: 500;
+        }
+
+        .activity-input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .activity-input {
+            flex: 1;
+            padding: 10px 12px;
+            border: 2px solid #e9ecef;
+            border-radius: 6px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        .activity-input:focus {
+            outline: none;
+            border-color: #555;
+        }
+
+        .add-btn {
+            padding: 10px 20px;
+            background: #555;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #333;
+        }
+
+        .activities-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .activity-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: 6px;
+            border: 1px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .activity-item:hover {
+            border-color: #555;
+            box-shadow: 0 2px 8px rgba(85, 85, 85, 0.2);
+        }
+
+        .activity-item.completed {
+            background: #f0f7ff;
+        }
+
+        .activity-checkbox {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #555;
+        }
+
+        .activity-item.completed .activity-text {
+            text-decoration: line-through;
+            color: #999;
+        }
+
+        .activity-text {
+            flex: 1;
+            color: #333;
+            font-size: 1em;
+        }
+
+        .delete-btn {
+            background: #ff6b6b;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background 0.3s;
+        }
+
+        .delete-btn:hover {
+            background: #ff5252;
+        }
+
+        .no-activities {
+            color: #999;
+            font-style: italic;
+            text-align: center;
+            padding: 15px;
+        }
+
+        .stats {
+            background: #2c3e50;
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .stats-text {
+            font-size: 1.1em;
+            font-weight: 600;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 20px;
+            }
+
+            h1 {
+                font-size: 1.8em;
+            }
+
+            .activity-input-group {
+                flex-direction: column;
+            }
+
+            .add-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Homework Tracker</h1>
+        
+        <div class="classes-container" id="classesContainer"></div>
+
+        <div class="stats">
+            <div class="stats-text">Total Homework: <span id="totalCount">0</span> | Completed: <span id="completedCount">0</span></div>
+        </div>
+    </div>
+
+    <script>
+        const classes = [
+            { id: 1, name: 'Mathematics', color: '#FF6B6B' },
+            { id: 2, name: 'English', color: '#4ECDC4' },
+            { id: 3, name: 'Science', color: '#FFE66D' },
+            { id: 4, name: 'History', color: '#95E1D3' },
+            { id: 5, name: 'Art', color: '#C7CEEA' }
+        ];
+
+        let classData = {};
+
+        // Initialize data (no localStorage - uses in-memory storage)
+        function initializeData() {
+            classes.forEach(cls => {
+                classData[cls.id] = { name: cls.name, activities: [] };
+            });
+            updateStats();
+        }
+
+        // Save data (in-memory - data persists while page is open)
+        function saveData() {
+            updateStats();
+        }
+
+        // Render all classes
+        function renderClasses() {
+            const container = document.getElementById('classesContainer');
+            container.innerHTML = '';
+
+            classes.forEach(cls => {
+                const classData_obj = classData[cls.id];
+                const section = document.createElement('div');
+                section.className = 'class-section';
+
+                const completed = classData_obj.activities.filter(a => a.completed).length;
+                const total = classData_obj.activities.length;
+                const percentage = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+                section.innerHTML = `
+                    <div class="class-header">
+                        <div class="class-name" contenteditable="true" data-class-id="${cls.id}" onblur="updateClassName(${cls.id}, event)">${cls.name}</div>
+                        <div class="class-completion">${completed}/${total} (${percentage}%)</div>
+                    </div>
+                    <div class="activity-input-group">
+                        <input 
+                            type="text" 
+                            class="activity-input" 
+                            placeholder="Add a homework activity..."
+                            data-class-id="${cls.id}"
+                        >
+                        <button class="add-btn" onclick="addActivity(${cls.id})">Add</button>
+                    </div>
+                    <ul class="activities-list" id="activities-${cls.id}"></ul>
+                `;
+
+                container.appendChild(section);
+
+                // Render activities for this class
+                renderActivities(cls.id);
+
+                // Add enter key listener
+                section.querySelector('input').addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') addActivity(cls.id);
+                });
+            });
+        }
+
+        // Render activities for a class
+        function renderActivities(classId) {
+            const list = document.getElementById(`activities-${classId}`);
+            const activities = classData[classId].activities;
+
+            if (activities.length === 0) {
+                list.innerHTML = '<div class="no-activities">No activities yet. Add one!</div>';
+                return;
+            }
+
+            list.innerHTML = '';
+            activities.forEach((activity, index) => {
+                const item = document.createElement('li');
+                item.className = `activity-item ${activity.completed ? 'completed' : ''}`;
+                item.innerHTML = `
+                    <input 
+                        type="checkbox" 
+                        class="activity-checkbox" 
+                        ${activity.completed ? 'checked' : ''}
+                        onchange="toggleActivity(${classId}, ${index})"
+                    >
+                    <span class="activity-text">${activity.text}</span>
+                    <button class="delete-btn" onclick="deleteActivity(${classId}, ${index})">Delete</button>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Add activity
+        function addActivity(classId) {
+            const input = document.querySelector(`input[data-class-id="${classId}"]`);
+            const text = input.value.trim();
+
+            if (!text) {
+                alert('Please enter an activity!');
+                return;
+            }
+
+            classData[classId].activities.push({ text, completed: false });
+            input.value = '';
+            saveData();
+            renderClasses();
+        }
+
+        // Toggle activity completion
+        function toggleActivity(classId, index) {
+            classData[classId].activities[index].completed = !classData[classId].activities[index].completed;
+            saveData();
+            renderClasses();
+        }
+
+        // Delete activity
+        function deleteActivity(classId, index) {
+            classData[classId].activities.splice(index, 1);
+            saveData();
+            renderClasses();
+        }
+
+        // Update stats
+        function updateStats() {
+            let totalActivities = 0;
+            let completedActivities = 0;
+
+            Object.values(classData).forEach(cls => {
+                totalActivities += cls.activities.length;
+                completedActivities += cls.activities.filter(a => a.completed).length;
+            });
+
+            document.getElementById('totalCount').textContent = totalActivities;
+            document.getElementById('completedCount').textContent = completedActivities;
+        }
+
+        // Update class name when edited
+        function updateClassName(classId, event) {
+            const newName = event.target.textContent.trim();
+            if (newName && newName !== classData[classId].name) {
+                classData[classId].name = newName;
+                saveData();
+                renderClasses();
+            } else if (!newName) {
+                renderClasses(); // Reset if empty
+            }
+        }
+
+        // Initialize on page load
+        initializeData();
+        renderClasses();
+    </script>
+</body>
+</html>
